@@ -21,14 +21,14 @@ Project Features
 - Multiple material records processing.
 - Success and error message handling.
 
-ABAP Source Code
-https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/main/Material%20master%20project%20code%20.txt
+view Source Code
+(https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/main/Material%20master%20project%20code%20.txt) 
 
  
 
-Project Output
+view Project Output
 
-https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/main/Output%20material%20master%20code.jpg
+(https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/main/Output%20material%20master%20code.jpg) 
 
 Learning Outcomes
 
