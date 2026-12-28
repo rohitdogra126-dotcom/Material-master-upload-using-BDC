@@ -1,0 +1,233 @@
+REPORT zrhbdc_06.
+
+TYPES: BEGIN OF ty_material,
+         matnr TYPE mara-matnr,
+         mbrsh TYPE mara-mbrsh,
+         mtart TYPE mara-mtart,
+         maktx TYPE makt-maktx,
+         meins TYPE mara-meins,
+       END OF ty_material.
+
+DATA: lt_material TYPE TABLE OF ty_material,
+      ls_material TYPE ty_material,
+      lt_bdcdata  TYPE TABLE OF bdcdata,
+      ls_bdcdata  TYPE bdcdata,
+      lt_messtab  TYPE TABLE OF bdcmsgcoll,
+      wa_messtab  TYPE bdcmsgcoll,
+      lv_filename TYPE string,
+      lv_msg      TYPE string.
+
+PARAMETERS: p_file TYPE localfile OBLIGATORY.
+
+AT SELECTION-SCREEN ON VALUE-REQUEST FOR p_file.
+  CALL FUNCTION 'F4_FILENAME'
+    EXPORTING
+      program_name  = syst-cprog
+      dynpro_number = syst-dynnr
+      field_name    = ' '
+    IMPORTING
+      file_name     = p_file.
+
+START-OF-SELECTION.
+  lv_filename = p_file.
+
+  CALL FUNCTION 'GUI_UPLOAD'
+    EXPORTING
+      filename                = lv_filename
+      filetype                = 'ASC'
+      has_field_separator     = 'X'
+*     HEADER_LENGTH           = 0
+*     READ_BY_LINE            = 'X'
+*     DAT_MODE                = ' '
+*     CODEPAGE                = ' '
+*     IGNORE_CERR             = ABAP_TRUE
+*     REPLACEMENT             = '#'
+*     CHECK_BOM               = ' '
+*     VIRUS_SCAN_PROFILE      =
+*     NO_AUTH_CHECK           = ' '
+*   IMPORTING
+*     FILELENGTH              =
+*     HEADER                  =
+    TABLES
+      data_tab                = lt_material
+*   CHANGING
+*     ISSCANPERFORMED         = ' '
+    EXCEPTIONS
+      file_open_error         = 1
+      file_read_error         = 2
+      no_batch                = 3
+      gui_refuse_filetransfer = 4
+      invalid_type            = 5
+      no_authority            = 6
+      unknown_error           = 7
+      bad_data_format         = 8
+      header_not_allowed      = 9
+      separator_not_allowed   = 10
+      header_too_long         = 11
+      unknown_dp_error        = 12
+      access_denied           = 13
+      dp_out_of_memory        = 14
+      disk_full               = 15
+      dp_timeout              = 16
+      others                  = 17.
+  IF sy-subrc = 0.
+    MESSAGE 'FILE UPLOAD SUCCESSFULLY' TYPE 'S'.
+  ENDIF.
+
+* Include bdcrecx1_s:
+* The call transaction using is called WITH AUTHORITY-CHECK!
+* If you have own auth.-checks you can use include bdcrecx1 instead.
+*INCLUDE BDCRECX1_S.
+
+*START-OF-SELECTION.
+
+""""" SESSION METHOD
+*CALL FUNCTION 'BDC_OPEN_GROUP'
+*  EXPORTING
+*    CLIENT               = SY-MANDT
+*    DEST                 = FILLER8
+*    GROUP                = FILLER12
+*    HOLDDATE             = FILLER8
+*    KEEP                 = FILLER1
+*    USER                 = FILLER12
+*    RECORD               = FILLER1
+*    PROG                 = SY-CPROG
+*    DCPFM                = '%'
+*    DATFM                = '%'
+*    APP_AREA             = FILLER12
+*    LANGU                = SY-LANGU
+*  IMPORTING
+*    QID                  =
+*  EXCEPTIONS
+*    CLIENT_INVALID       = 1
+*    DESTINATION_INVALID  = 2
+*    GROUP_INVALID        = 3
+*    GROUP_IS_LOCKED      = 4
+*    HOLDDATE_INVALID     = 5
+*    INTERNAL_ERROR       = 6
+*    QUEUE_ERROR          = 7
+*    RUNNING              = 8
+*    SYSTEM_LOCK_ERROR    = 9
+*    USER_INVALID         = 10
+*    OTHERS               = 11
+*          .
+*IF SY-SUBRC <> 0.
+** Implement suitable error handling here
+*ENDIF.
+
+LOOP AT lt_material INTO ls_material.
+
+*perform open_group.
+
+  PERFORM bdc_dynpro USING 'SAPLMGMM' '0060'.
+  PERFORM bdc_field  USING 'BDC_CURSOR'
+                           'RMMG1-MATNR'.
+  PERFORM bdc_field  USING 'BDC_OKCODE'
+                           'ENTR'.
+  PERFORM bdc_field  USING 'RMMG1-MATNR'
+                           ls_material-matnr.
+  PERFORM bdc_field  USING 'RMMG1-MBRSH'
+                           ls_material-mbrsh.
+  PERFORM bdc_field  USING 'RMMG1-MTART'
+                           ls_material-mtart.
+  PERFORM bdc_dynpro USING 'SAPLMGMM' '0070'.
+  PERFORM bdc_field  USING 'BDC_CURSOR'
+                           'MSICHTAUSW-DYTXT(01)'.
+  PERFORM bdc_field  USING 'BDC_OKCODE'
+                           '=ENTR'.
+  PERFORM bdc_field  USING 'MSICHTAUSW-KZSEL(01)'
+                           'X'.
+  PERFORM bdc_dynpro USING 'SAPLMGMM' '4004'.
+  PERFORM bdc_field  USING 'BDC_OKCODE'
+                           '/00'.
+  PERFORM bdc_field  USING 'MAKT-MAKTX'
+                           ls_material-maktx.
+  PERFORM bdc_field  USING 'BDC_CURSOR'
+                           'MARA-MEINS'.
+  PERFORM bdc_field  USING 'MARA-MEINS'
+                           ls_material-meins.
+  PERFORM bdc_dynpro USING 'SAPLSPO1' '0300'.
+  PERFORM bdc_field  USING 'BDC_OKCODE'
+                           '=YES'.
+
+*PERFORM BDC_TRANSACTION USING 'MM01'.
+*perform close_group.
+ENDLOOP.
+
+"""""""" CALL TRANSACTION METHOD""""""""""""
+
+  CALL TRANSACTION 'MM01' USING lt_bdcdata
+                   MODE 'A'
+                   UPDATE 'S'
+                   MESSAGES INTO lt_messtab.
+
+  CALL FUNCTION 'MESSAGE_TEXT_BUILD'
+    EXPORTING
+      msgid               = wa_messtab-msgid
+      msgnr               = wa_messtab-msgnr
+      msgv1               = wa_messtab-msgv1
+      msgv2               = wa_messtab-msgv2
+      msgv3               = wa_messtab-msgv3
+      msgv4               = wa_messtab-msgv4
+    IMPORTING
+      message_text_output = lv_msg.
+
+"""""""""""""""""" SESSION METHOD"""""""""""
+
+* CALL FUNCTION 'BDC_INSERT'
+*   EXPORTING
+*     TCODE                  = 'MM01'
+**    POST_LOCAL             = NOVBLOCAL
+**    PRINTING               = NOPRINT
+**    SIMUBATCH              = ' '
+**    CTUPARAMS              = ' '
+*   TABLES
+*     DYNPROTAB              = lt_bdcdata
+*  EXCEPTIONS
+*    INTERNAL_ERROR         = 1
+*    NOT_OPEN               = 2
+*    QUEUE_ERROR            = 3
+*    TCODE_INVALID          = 4
+*    PRINTING_INVALID       = 5
+*    POSTING_INVALID        = 6
+*    OTHERS                 = 7
+*          .
+* IF SY-SUBRC <> 0.
+** Implement suitable error handling here
+* ENDIF.
+
+*CALL FUNCTION 'BDC_CLOSE_GROUP'
+* EXCEPTIONS
+*   NOT_OPEN          = 1
+*   QUEUE_ERROR       = 2
+*   OTHERS            = 3
+*          .
+*IF SY-SUBRC <> 0.
+** Implement suitable error handling here
+*ENDIF.
+
+*CALL FUNCTION 'MESSAGE_TEXT_BUILD'
+*  EXPORTING
+*    MSGID                = WA_MESSTAB-MSGID
+*    MSGNR                = WA_MESSTAB-MSGNR
+*    MSGV1                = WA_MESSTAB-MSGV1
+*    MSGV2                = WA_MESSTAB-MSGV2
+*    MSGV3                = WA_MESSTAB-MSGV3
+*    MSGV4                = WA_MESSTAB-MSGV4
+* IMPORTING
+*   MESSAGE_TEXT_OUTPUT  = LV_MSG.
+
+FORM bdc_dynpro USING program dynpro.
+  ls_bdcdata-program  = program.
+  ls_bdcdata-dynpro   = dynpro.
+  ls_bdcdata-dynbegin = 'X'.
+  APPEND ls_bdcdata TO lt_bdcdata.
+  CLEAR ls_bdcdata.
+ENDFORM.
+
+FORM bdc_field USING fnam fval.
+  ls_bdcdata-fnam = fnam.
+  ls_bdcdata-fval = fval.
+  APPEND ls_bdcdata TO lt_bdcdata.
+  CLEAR ls_bdcdata.
+ENDFORM.
