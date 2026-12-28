@@ -28,7 +28,7 @@ https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/ma
 
 Project Output
 
-Output material master code.jpg
+https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/main/Output%20material%20master%20code.jpg
 
 Learning Outcomes
 
