@@ -1,1 +1,43 @@
 # Material-master-upload-using-BDC
+Material Master Upload Using BDC – SAP ABAP
+
+Project Overview
+
+This project demonstrates Material Master data upload using BDC (Batch Data Communication) in SAP ABAP.
+
+The main objective is to automate material creation through the MM01 transaction using ABAP programming.
+
+Technologies Used
+
+- SAP ABAP
+- BDC (Batch Data Communication)
+- MM01 Transaction
+- Internal Tables
+
+Project Features
+
+- Material Master data upload using BDC.
+- Automated MM01 transaction processing.
+- Multiple material records processing.
+- Success and error message handling.
+
+ABAP Source Code
+
+"View ABAP Source Code" (.txt)
+
+Project Output
+
+"Material Master Upload Output" (.jpg)
+
+Learning Outcomes
+
+- Practical knowledge of BDC.
+- Understanding of MM01 transaction.
+- ABAP programming practice.
+- Error handling in BDC.
+
+Project By
+
+Rohit Kumar
+
+SAP ABAP Fresher
