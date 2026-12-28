@@ -27,7 +27,7 @@ ABAP Source Code
 
 Project Output
 
-"Material Master Upload Output" (.jpg)
+"Material Master Upload Output" (Output material master code.jpg)
 
 Learning Outcomes
 
