@@ -23,11 +23,11 @@ Project Features
 
 ABAP Source Code
 
- (Material master project code.txt)
+ Material master project code.txt
 
 Project Output
 
-(Output material master code.jpg)
+Output material master code.jpg
 
 Learning Outcomes
 
