@@ -20,11 +20,11 @@ Project Features
 - Automated MM01 transaction processing.
 - Multiple material records processing.
 - Success and error message handling.
+- 
 
 view Source Code
 (https://github.com/rohitdogra126-dotcom/Material-master-upload-using-BDC/blob/main/Material%20master%20project%20code%20.txt) 
 
- 
 
 view Project Output
 
